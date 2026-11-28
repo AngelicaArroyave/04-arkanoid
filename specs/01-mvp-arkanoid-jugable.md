@@ -1,6 +1,6 @@
 # SPEC 01 — MVP jugable de Arkanoid
 
-> **Estado:** Borrador
+> **Estado:** Aprobado
 > **Depende de:** ninguna
 > **Fecha:** 2026-11-28
 > **Objetivo:** Un Arkanoid de una sola pantalla, jugable con mouse y teclado, con paddle, bola, 60 bloques, puntaje y 3 vidas.

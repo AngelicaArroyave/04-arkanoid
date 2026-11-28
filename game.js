@@ -1,0 +1,100 @@
+// Constantes (ajustables)
+const CANVAS_W = 800;
+const CANVAS_H = 600;
+const COLS = 10;
+const ROWS = 6;
+const BLOCK_W = 64;            // sprite 32x16 escalado x2
+const BLOCK_H = 32;
+const BLOCK_OFFSET_X = 80;     // (800 - 10*64) / 2
+const BLOCK_OFFSET_Y = 60;
+const BLOCK_POINTS = 10;
+const INITIAL_LIVES = 3;
+const BALL_SPEED = 6;          // px/frame, constante
+const PADDLE_SPEED = 8;        // px/frame con teclado
+const ROW_COLORS = ['red', 'yellow', 'cyan', 'magenta', 'hotpink', 'green']; // fila 0 arriba
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+ctx.imageSmoothingEnabled = false;
+
+// Estado del juego
+const PADDLE_W = 162;          // tamaño nativo del sprite
+const PADDLE_H = 14;
+const PADDLE_Y = CANVAS_H - 40;
+
+const state = {
+  paddle: { x: (CANVAS_W - PADDLE_W) / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
+  blocks: [], // { x, y, w, h, color, alive }
+  keys: { left: false, right: false },
+};
+
+function clampPaddle() {
+  const p = state.paddle;
+  p.x = Math.max(0, Math.min(CANVAS_W - p.w, p.x));
+}
+
+window.addEventListener('keydown', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
+});
+
+window.addEventListener('keyup', (e) => {
+  if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = false;
+  if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = false;
+});
+
+// El mouse centra el paddle bajo el cursor (último input activo manda)
+canvas.addEventListener('mousemove', (e) => {
+  const rect = canvas.getBoundingClientRect();
+  const scale = CANVAS_W / canvas.clientWidth;
+  const mouseX = (e.clientX - rect.left - canvas.clientLeft) * scale;
+  state.paddle.x = mouseX - state.paddle.w / 2;
+  clampPaddle();
+});
+
+function createBlocks() {
+  const blocks = [];
+  for (let row = 0; row < ROWS; row++) {
+    for (let col = 0; col < COLS; col++) {
+      blocks.push({
+        x: BLOCK_OFFSET_X + col * BLOCK_W,
+        y: BLOCK_OFFSET_Y + row * BLOCK_H,
+        w: BLOCK_W,
+        h: BLOCK_H,
+        color: ROW_COLORS[row],
+        alive: true,
+      });
+    }
+  }
+  return blocks;
+}
+
+state.blocks = createBlocks();
+
+function update() {
+  const p = state.paddle;
+  if (state.keys.left) p.x -= PADDLE_SPEED;
+  if (state.keys.right) p.x += PADDLE_SPEED;
+  clampPaddle();
+}
+
+function draw() {
+  ctx.clearRect(0, 0, CANVAS_W, CANVAS_H);
+  for (const b of state.blocks) {
+    if (!b.alive) continue;
+    drawSprite(ctx, 'block_' + b.color, b.x, b.y, b.w, b.h);
+  }
+  const p = state.paddle;
+  drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
+}
+
+function loop() {
+  update();
+  draw();
+  requestAnimationFrame(loop);
+}
+
+// El loop arranca solo cuando el spritesheet está cargado
+loadSpritesheet(() => {
+  requestAnimationFrame(loop);
+});
