@@ -1,6 +1,6 @@
 # SPEC 02 — Animación de destrucción de bloques
 
-> **Estado:** Draft
+> **Estado:** Implementado
 > **Depende de:** SPEC 01
 > **Fecha:** 2026-11-28
 > **Objetivo:** Al romperse un bloque, reproducir su animación de explosión de 4 frames (150 ms totales) en su posición en lugar de desaparecer al instante.
@@ -61,16 +61,16 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] Al romper un bloque se ve una animación de 4 frames en su posición, con el color del bloque.
-- [ ] La animación dura 150 ms (±1 frame de pantalla) y termina sola, sin dejar rastro del bloque.
-- [ ] El bloque deja de colisionar en el instante del golpe: la bola no vuelve a rebotar en él durante la animación.
-- [ ] El puntaje sube +10 en el momento del golpe, exactamente una vez por bloque.
-- [ ] La duración es la misma a 60 Hz y a 144 Hz (se mide por timestamp, no por frames).
-- [ ] Varias explosiones simultáneas se dibujan correctamente.
-- [ ] Al romper el último bloque, la rejilla se regenera y la explosión final se completa.
-- [ ] Al perder la última vida y reiniciar, las explosiones activas terminan sin errores.
-- [ ] `state.explosions` queda vacío tras terminar todas las animaciones.
-- [ ] No se carga ni reproduce ningún sonido; sin errores en consola.
+- [x] Al romper un bloque se ve una animación de 4 frames en su posición, con el color del bloque.
+- [x] La animación dura 150 ms (±1 frame de pantalla) y termina sola, sin dejar rastro del bloque.
+- [x] El bloque deja de colisionar en el instante del golpe: la bola no vuelve a rebotar en él durante la animación.
+- [x] El puntaje sube +10 en el momento del golpe, exactamente una vez por bloque.
+- [x] La duración es la misma a 60 Hz y a 144 Hz (se mide por timestamp, no por frames).
+- [x] Varias explosiones simultáneas se dibujan correctamente.
+- [x] Al romper el último bloque, la rejilla se regenera y la explosión final se completa.
+- [x] Al perder la última vida y reiniciar, las explosiones activas terminan sin errores.
+- [x] `state.explosions` queda vacío tras terminar todas las animaciones.
+- [x] No se carga ni reproduce ningún sonido; sin errores en consola.
 
 ---
 

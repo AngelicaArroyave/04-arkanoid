@@ -32,6 +32,8 @@ const state = {
   paddle: { x: (CANVAS_W - PADDLE_W) / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
   ball: { x: 0, y: 0, w: BALL_SIZE, h: BALL_SIZE, vx: 0, vy: 0 },
   blocks: [], // { x, y, w, h, color, alive }
+  explosions: [], // { x, y, w, h, color, start }
+  now: performance.now(), // timestamp del rAF actual (ms)
   keys: { left: false, right: false },
 };
 
@@ -119,6 +121,9 @@ function update() {
     bounceBlocks();
     checkBallLost();
   }
+
+  // Descarta explosiones cuya animación ya terminó
+  state.explosions = state.explosions.filter((e) => state.now - e.start < EXPLOSION_DURATION);
 }
 
 // Bola bajo el borde inferior: resta vida; sin vidas reinicia la partida
@@ -170,6 +175,9 @@ function bounceBlocks() {
 
     blk.alive = false;
     state.score += BLOCK_POINTS;
+    state.explosions.push({
+      x: blk.x, y: blk.y, w: blk.w, h: blk.h, color: blk.color, start: state.now,
+    });
 
     // Sin bloques vivos: regenera la rejilla, conserva puntaje y vidas
     if (state.blocks.every((k) => !k.alive)) {
@@ -222,6 +230,11 @@ function draw() {
     if (!b.alive) continue;
     drawSprite(ctx, 'block_' + b.color, b.x, b.y, b.w, b.h);
   }
+  // Explosiones: frame según tiempo transcurrido, tras los bloques y antes del paddle/bola
+  for (const e of state.explosions) {
+    const i = Math.min(3, Math.floor((state.now - e.start) / (EXPLOSION_DURATION / 4)));
+    drawFrame(ctx, EXPLOSION_FRAMES[e.color][i], e.x, e.y, e.w, e.h);
+  }
   const p = state.paddle;
   drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
   const b = state.ball;
@@ -240,7 +253,8 @@ function draw() {
   }
 }
 
-function loop() {
+function loop(now) {
+  state.now = now;
   update();
   draw();
   requestAnimationFrame(loop);
