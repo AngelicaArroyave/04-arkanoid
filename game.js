@@ -22,8 +22,12 @@ const PADDLE_W = 162;          // tamaño nativo del sprite
 const PADDLE_H = 14;
 const PADDLE_Y = CANVAS_H - 40;
 
+const BALL_SIZE = 16;
+
 const state = {
+  phase: 'serving', // 'serving' (bola pegada) | 'playing'
   paddle: { x: (CANVAS_W - PADDLE_W) / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
+  ball: { x: 0, y: 0, w: BALL_SIZE, h: BALL_SIZE, vx: 0, vy: 0 },
   blocks: [], // { x, y, w, h, color, alive }
   keys: { left: false, right: false },
 };
@@ -33,7 +37,31 @@ function clampPaddle() {
   p.x = Math.max(0, Math.min(CANVAS_W - p.w, p.x));
 }
 
+// Pega la bola al centro superior del paddle
+function stickBallToPaddle() {
+  const p = state.paddle;
+  const b = state.ball;
+  b.x = p.x + (p.w - b.w) / 2;
+  b.y = p.y - b.h;
+}
+
+// Lanza la bola hacia arriba, solo si está pegada
+function launchBall() {
+  if (state.phase !== 'serving') return;
+  state.phase = 'playing';
+  state.ball.vx = 0;
+  state.ball.vy = -BALL_SPEED;
+}
+
+stickBallToPaddle();
+
+canvas.addEventListener('click', launchBall);
+
 window.addEventListener('keydown', (e) => {
+  if (e.code === 'Space') {
+    e.preventDefault();
+    launchBall();
+  }
   if (e.code === 'ArrowLeft' || e.code === 'KeyA') state.keys.left = true;
   if (e.code === 'ArrowRight' || e.code === 'KeyD') state.keys.right = true;
 });
@@ -76,6 +104,14 @@ function update() {
   if (state.keys.left) p.x -= PADDLE_SPEED;
   if (state.keys.right) p.x += PADDLE_SPEED;
   clampPaddle();
+
+  const b = state.ball;
+  if (state.phase === 'serving') {
+    stickBallToPaddle();
+  } else {
+    b.x += b.vx;
+    b.y += b.vy;
+  }
 }
 
 function draw() {
@@ -86,6 +122,8 @@ function draw() {
   }
   const p = state.paddle;
   drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
+  const b = state.ball;
+  drawSprite(ctx, 'ball', b.x, b.y, b.w, b.h);
 }
 
 function loop() {
