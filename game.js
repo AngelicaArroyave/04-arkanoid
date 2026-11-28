@@ -26,6 +26,7 @@ const BALL_SIZE = 16;
 const MAX_BOUNCE_ANGLE = Math.PI / 3; // ±60° respecto a la vertical
 
 const state = {
+  score: 0,
   phase: 'serving', // 'serving' (bola pegada) | 'playing'
   paddle: { x: (CANVAS_W - PADDLE_W) / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
   ball: { x: 0, y: 0, w: BALL_SIZE, h: BALL_SIZE, vx: 0, vy: 0 },
@@ -114,6 +115,39 @@ function update() {
     b.y += b.vy;
     bounceWalls();
     bouncePaddle();
+    bounceBlocks();
+  }
+}
+
+// Rompe un bloque por frame, invierte el eje de menor penetración, suma puntos
+function bounceBlocks() {
+  const b = state.ball;
+  for (const blk of state.blocks) {
+    if (!blk.alive) continue;
+    const overlaps =
+      b.x < blk.x + blk.w && b.x + b.w > blk.x &&
+      b.y < blk.y + blk.h && b.y + b.h > blk.y;
+    if (!overlaps) continue;
+
+    const overlapX = Math.min(b.x + b.w - blk.x, blk.x + blk.w - b.x);
+    const overlapY = Math.min(b.y + b.h - blk.y, blk.y + blk.h - b.y);
+    const ballCx = b.x + b.w / 2;
+    const ballCy = b.y + b.h / 2;
+    const blkCx = blk.x + blk.w / 2;
+    const blkCy = blk.y + blk.h / 2;
+
+    // Sin vx no hay rebote lateral posible: se resuelve por Y
+    if (overlapX < overlapY && b.vx !== 0) {
+      b.vx = ballCx < blkCx ? -Math.abs(b.vx) : Math.abs(b.vx);
+      b.x += ballCx < blkCx ? -overlapX : overlapX;
+    } else {
+      b.vy = ballCy < blkCy ? -Math.abs(b.vy) : Math.abs(b.vy);
+      b.y += ballCy < blkCy ? -overlapY : overlapY;
+    }
+
+    blk.alive = false;
+    state.score += BLOCK_POINTS;
+    return;
   }
 }
 
