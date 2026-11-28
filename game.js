@@ -27,6 +27,7 @@ const MAX_BOUNCE_ANGLE = Math.PI / 3; // ±60° respecto a la vertical
 
 const state = {
   score: 0,
+  lives: INITIAL_LIVES,
   phase: 'serving', // 'serving' (bola pegada) | 'playing'
   paddle: { x: (CANVAS_W - PADDLE_W) / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
   ball: { x: 0, y: 0, w: BALL_SIZE, h: BALL_SIZE, vx: 0, vy: 0 },
@@ -116,7 +117,29 @@ function update() {
     bounceWalls();
     bouncePaddle();
     bounceBlocks();
+    checkBallLost();
   }
+}
+
+// Bola bajo el borde inferior: resta vida; sin vidas reinicia la partida
+function checkBallLost() {
+  const b = state.ball;
+  if (b.y <= CANVAS_H) return;
+  state.lives--;
+  if (state.lives <= 0) {
+    resetGame();
+  } else {
+    state.phase = 'serving';
+    stickBallToPaddle();
+  }
+}
+
+function resetGame() {
+  state.score = 0;
+  state.lives = INITIAL_LIVES;
+  state.blocks = createBlocks();
+  state.phase = 'serving';
+  stickBallToPaddle();
 }
 
 // Rompe un bloque por frame, invierte el eje de menor penetración, suma puntos
@@ -196,6 +219,15 @@ function draw() {
   drawSprite(ctx, 'paddle', p.x, p.y, p.w, p.h);
   const b = state.ball;
   drawSprite(ctx, 'ball', b.x, b.y, b.w, b.h);
+
+  // HUD
+  ctx.fillStyle = '#fff';
+  ctx.font = '20px monospace';
+  ctx.textBaseline = 'top';
+  ctx.textAlign = 'left';
+  ctx.fillText('Puntaje: ' + state.score, 16, 16);
+  ctx.textAlign = 'right';
+  ctx.fillText('Vidas: ' + state.lives, CANVAS_W - 16, 16);
 }
 
 function loop() {
