@@ -23,6 +23,7 @@ const PADDLE_H = 14;
 const PADDLE_Y = CANVAS_H - 40;
 
 const BALL_SIZE = 16;
+const MAX_BOUNCE_ANGLE = Math.PI / 3; // ±60° respecto a la vertical
 
 const state = {
   phase: 'serving', // 'serving' (bola pegada) | 'playing'
@@ -111,7 +112,44 @@ function update() {
   } else {
     b.x += b.vx;
     b.y += b.vy;
+    bounceWalls();
+    bouncePaddle();
   }
+}
+
+// Espejo en paredes izquierda, derecha y techo
+function bounceWalls() {
+  const b = state.ball;
+  if (b.x < 0) {
+    b.x = 0;
+    b.vx = Math.abs(b.vx);
+  } else if (b.x + b.w > CANVAS_W) {
+    b.x = CANVAS_W - b.w;
+    b.vx = -Math.abs(b.vx);
+  }
+  if (b.y < 0) {
+    b.y = 0;
+    b.vy = Math.abs(b.vy);
+  }
+}
+
+// Rebote en el paddle: ángulo según el punto de impacto, velocidad constante
+function bouncePaddle() {
+  const b = state.ball;
+  const p = state.paddle;
+  if (b.vy <= 0) return; // solo cuando la bola baja
+  const overlaps =
+    b.x < p.x + p.w && b.x + b.w > p.x &&
+    b.y < p.y + p.h && b.y + b.h > p.y;
+  if (!overlaps) return;
+
+  const ballCenter = b.x + b.w / 2;
+  const paddleCenter = p.x + p.w / 2;
+  const hit = Math.max(-1, Math.min(1, (ballCenter - paddleCenter) / (p.w / 2)));
+  const angle = hit * MAX_BOUNCE_ANGLE; // respecto a la vertical
+  b.vx = BALL_SPEED * Math.sin(angle);
+  b.vy = -BALL_SPEED * Math.cos(angle);
+  b.y = p.y - b.h;
 }
 
 function draw() {
