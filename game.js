@@ -170,6 +170,13 @@ function bounceBlocks() {
 
     blk.alive = false;
     state.score += BLOCK_POINTS;
+
+    // Sin bloques vivos: regenera la rejilla, conserva puntaje y vidas
+    if (state.blocks.every((k) => !k.alive)) {
+      state.blocks = createBlocks();
+      state.phase = 'serving';
+      stickBallToPaddle();
+    }
     return;
   }
 }
