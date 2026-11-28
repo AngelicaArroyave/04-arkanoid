@@ -233,8 +233,11 @@ function draw() {
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   ctx.fillText('Puntaje: ' + state.score, 16, 16);
-  ctx.textAlign = 'right';
-  ctx.fillText('Vidas: ' + state.lives, CANVAS_W - 16, 16);
+  const LIFE_GAP = 6;
+  for (let i = 0; i < state.lives; i++) {
+    const x = CANVAS_W - 16 - (i + 1) * BALL_SIZE - i * LIFE_GAP;
+    drawSprite(ctx, 'ball', x, 18, BALL_SIZE, BALL_SIZE);
+  }
 }
 
 function loop() {
