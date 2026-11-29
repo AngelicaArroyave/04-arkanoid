@@ -163,6 +163,8 @@ function checkBallLost() {
 function resetGame() {
   state.score = 0;
   state.lives = INITIAL_LIVES;
+  state.level = 1;
+  state.ballSpeed = BALL_SPEED;
   state.blocks = createBlocks();
   state.phase = 'serving';
   stickBallToPaddle();
@@ -200,8 +202,10 @@ function bounceBlocks() {
       x: blk.x, y: blk.y, w: blk.w, h: blk.h, color: blk.color, start: state.now,
     });
 
-    // Sin bloques vivos: regenera la rejilla, conserva puntaje y vidas
+    // Sin bloques vivos: siguiente nivel (tras el 5 vuelve al 1), conserva puntaje y vidas
     if (state.blocks.every((k) => !k.alive)) {
+      state.level = state.level % LEVELS.length + 1;
+      state.ballSpeed = BALL_SPEED + (state.level - 1) * SPEED_STEP;
       state.blocks = createBlocks();
       state.phase = 'serving';
       stickBallToPaddle();
@@ -267,6 +271,9 @@ function draw() {
   ctx.textBaseline = 'top';
   ctx.textAlign = 'left';
   ctx.fillText('Puntaje: ' + state.score, 16, 16);
+  ctx.textAlign = 'center';
+  ctx.fillText('Nivel ' + state.level, CANVAS_W / 2, 16);
+  ctx.textAlign = 'left';
   const LIFE_GAP = 6;
   for (let i = 0; i < state.lives; i++) {
     const x = CANVAS_W - 16 - (i + 1) * BALL_SIZE - i * LIFE_GAP;
