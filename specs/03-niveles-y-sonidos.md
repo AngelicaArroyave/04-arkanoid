@@ -90,22 +90,22 @@ Convenciones:
 
 ## Criterios de aceptación
 
-- [ ] El juego carga sin errores en la consola.
-- [ ] El nivel 1 muestra 60 bloques con la misma distribución de colores que en SPEC 01.
-- [ ] Los niveles 2 a 5 muestran los patrones definidos en `LEVELS`, con huecos donde hay `.`.
-- [ ] El HUD muestra `Nivel 1` al iniciar y el número sube al pasar de nivel.
-- [ ] Al romper todos los bloques de un nivel se carga el siguiente, con la bola pegada al paddle.
-- [ ] El puntaje y las vidas se conservan al pasar de nivel.
-- [ ] La velocidad de la bola es 6; 6,5; 7; 7,5 y 8 px/frame en los niveles 1 a 5.
-- [ ] La velocidad de la bola es la misma antes y después de cada rebote dentro de un nivel.
-- [ ] Al completar el nivel 5 se vuelve al nivel 1 con velocidad 6 y puntaje y vidas conservados.
-- [ ] Al perder la 3ª vida se reinicia a nivel 1, velocidad 6, puntaje 0 y 3 vidas.
-- [ ] Perder una vida (con vidas restantes) no cambia el nivel ni la velocidad.
-- [ ] Cada rebote en pared izquierda, derecha, techo o paddle reproduce `ball-bounce.mp3`.
-- [ ] Romper un bloque reproduce `break-sound.mp3` y no `ball-bounce.mp3`.
-- [ ] Dos rebotes seguidos rápidos reinician el clip sin lanzar excepciones.
-- [ ] Si el navegador bloquea `play()`, el juego sigue sin errores no capturados en consola.
-- [ ] La animación de explosión de SPEC 02 sigue funcionando en todos los niveles.
+- [x] El juego carga sin errores en la consola.
+- [x] El nivel 1 muestra 60 bloques con la misma distribución de colores que en SPEC 01.
+- [x] Los niveles 2 a 5 muestran los patrones definidos en `LEVELS`, con huecos donde hay `.`.
+- [x] El HUD muestra `Nivel 1` al iniciar y el número sube al pasar de nivel.
+- [x] Al romper todos los bloques de un nivel se carga el siguiente, con la bola pegada al paddle.
+- [x] El puntaje y las vidas se conservan al pasar de nivel.
+- [x] La velocidad de la bola es 6; 6,5; 7; 7,5 y 8 px/frame en los niveles 1 a 5.
+- [x] La velocidad de la bola es la misma antes y después de cada rebote dentro de un nivel.
+- [x] Al completar el nivel 5 se vuelve al nivel 1 con velocidad 6 y puntaje y vidas conservados.
+- [x] Al perder la 3ª vida se reinicia a nivel 1, velocidad 6, puntaje 0 y 3 vidas.
+- [x] Perder una vida (con vidas restantes) no cambia el nivel ni la velocidad.
+- [x] Cada rebote en pared izquierda, derecha, techo o paddle reproduce `ball-bounce.mp3`.
+- [x] Romper un bloque reproduce `break-sound.mp3` y no `ball-bounce.mp3`.
+- [x] Dos rebotes seguidos rápidos reinician el clip sin lanzar excepciones.
+- [x] Si el navegador bloquea `play()`, el juego sigue sin errores no capturados en consola.
+- [x] La animación de explosión de SPEC 02 sigue funcionando en todos los niveles.
 
 ---
 
