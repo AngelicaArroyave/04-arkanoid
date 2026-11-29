@@ -73,7 +73,7 @@ function launchBall() {
   if (state.phase !== 'serving') return;
   state.phase = 'playing';
   state.ball.vx = 0;
-  state.ball.vy = -BALL_SPEED;
+  state.ball.vy = -state.ballSpeed;
 }
 
 stickBallToPaddle();
@@ -240,8 +240,8 @@ function bouncePaddle() {
   const paddleCenter = p.x + p.w / 2;
   const hit = Math.max(-1, Math.min(1, (ballCenter - paddleCenter) / (p.w / 2)));
   const angle = hit * MAX_BOUNCE_ANGLE; // respecto a la vertical
-  b.vx = BALL_SPEED * Math.sin(angle);
-  b.vy = -BALL_SPEED * Math.cos(angle);
+  b.vx = state.ballSpeed * Math.sin(angle);
+  b.vy = -state.ballSpeed * Math.cos(angle);
   b.y = p.y - b.h;
 }
 
