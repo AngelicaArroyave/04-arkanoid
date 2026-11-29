@@ -11,7 +11,23 @@ const BLOCK_POINTS = 10;
 const INITIAL_LIVES = 3;
 const BALL_SPEED = 6;          // px/frame, constante
 const PADDLE_SPEED = 8;        // px/frame con teclado
-const ROW_COLORS = ['red', 'yellow', 'cyan', 'magenta', 'hotpink', 'green']; // fila 0 arriba
+const SPEED_STEP = 0.5;        // px/frame añadidos por nivel
+
+// Niveles: 6 cadenas de 10 caracteres por nivel (fila 0 arriba).
+// '.' = sin bloque. Letra = color: r red, y yellow, c cyan, m magenta, h hotpink, g green.
+const LEVEL_COLORS = { r: 'red', y: 'yellow', c: 'cyan', m: 'magenta', h: 'hotpink', g: 'green' };
+const LEVELS = [
+  // 1: rejilla completa (igual que SPEC 01)
+  ['rrrrrrrrrr', 'yyyyyyyyyy', 'cccccccccc', 'mmmmmmmmmm', 'hhhhhhhhhh', 'gggggggggg'],
+  // 2: tablero de ajedrez
+  ['r.r.r.r.r.', '.y.y.y.y.y', 'c.c.c.c.c.', '.m.m.m.m.m', 'h.h.h.h.h.', '.g.g.g.g.g'],
+  // 3: pirámide
+  ['....rr....', '...yyyy...', '..cccccc..', '.mmmmmmmm.', 'hhhhhhhhhh', 'gggggggggg'],
+  // 4: columnas con huecos
+  ['r.rr..rr.r', 'y.yy..yy.y', 'c.cc..cc.c', 'm.mm..mm.m', 'h.hh..hh.h', 'g.gg..gg.g'],
+  // 5: marco con relleno central
+  ['rrrrrrrrrr', 'y........y', 'c.mmmmmm.c', 'c.mmmmmm.c', 'y........y', 'gggggggggg'],
+];
 
 const canvas = document.getElementById('game');
 const ctx = canvas.getContext('2d');
@@ -28,6 +44,8 @@ const MAX_BOUNCE_ANGLE = Math.PI / 3; // ±60° respecto a la vertical
 const state = {
   score: 0,
   lives: INITIAL_LIVES,
+  level: 1, // 1..5
+  ballSpeed: BALL_SPEED, // BALL_SPEED + (level - 1) * SPEED_STEP
   phase: 'serving', // 'serving' (bola pegada) | 'playing'
   paddle: { x: (CANVAS_W - PADDLE_W) / 2, y: PADDLE_Y, w: PADDLE_W, h: PADDLE_H },
   ball: { x: 0, y: 0, w: BALL_SIZE, h: BALL_SIZE, vx: 0, vy: 0 },
@@ -87,14 +105,17 @@ canvas.addEventListener('mousemove', (e) => {
 
 function createBlocks() {
   const blocks = [];
+  const pattern = LEVELS[state.level - 1];
   for (let row = 0; row < ROWS; row++) {
     for (let col = 0; col < COLS; col++) {
+      const color = LEVEL_COLORS[pattern[row][col]];
+      if (!color) continue; // '.' = sin bloque
       blocks.push({
         x: BLOCK_OFFSET_X + col * BLOCK_W,
         y: BLOCK_OFFSET_Y + row * BLOCK_H,
         w: BLOCK_W,
         h: BLOCK_H,
-        color: ROW_COLORS[row],
+        color,
         alive: true,
       });
     }
