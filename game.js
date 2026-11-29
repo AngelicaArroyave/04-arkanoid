@@ -12,6 +12,14 @@ const INITIAL_LIVES = 3;
 const BALL_SPEED = 6;          // px/frame, constante
 const PADDLE_SPEED = 8;        // px/frame con teclado
 const SPEED_STEP = 0.5;        // px/frame añadidos por nivel
+const SOUND_BOUNCE = new Audio('assets/sounds/ball-bounce.mp3');
+const SOUND_BREAK = new Audio('assets/sounds/break-sound.mp3');
+
+// Reinicia el clip y lo reproduce; ignora el bloqueo de autoplay del navegador
+function playSound(audio) {
+  audio.currentTime = 0;
+  audio.play().catch(() => {});
+}
 
 // Niveles: 6 cadenas de 10 caracteres por nivel (fila 0 arriba).
 // '.' = sin bloque. Letra = color: r red, y yellow, c cyan, m magenta, h hotpink, g green.
@@ -197,6 +205,7 @@ function bounceBlocks() {
     }
 
     blk.alive = false;
+    playSound(SOUND_BREAK);
     state.score += BLOCK_POINTS;
     state.explosions.push({
       x: blk.x, y: blk.y, w: blk.w, h: blk.h, color: blk.color, start: state.now,
@@ -220,13 +229,16 @@ function bounceWalls() {
   if (b.x < 0) {
     b.x = 0;
     b.vx = Math.abs(b.vx);
+    playSound(SOUND_BOUNCE);
   } else if (b.x + b.w > CANVAS_W) {
     b.x = CANVAS_W - b.w;
     b.vx = -Math.abs(b.vx);
+    playSound(SOUND_BOUNCE);
   }
   if (b.y < 0) {
     b.y = 0;
     b.vy = Math.abs(b.vy);
+    playSound(SOUND_BOUNCE);
   }
 }
 
@@ -247,6 +259,7 @@ function bouncePaddle() {
   b.vx = state.ballSpeed * Math.sin(angle);
   b.vy = -state.ballSpeed * Math.cos(angle);
   b.y = p.y - b.h;
+  playSound(SOUND_BOUNCE);
 }
 
 function draw() {
